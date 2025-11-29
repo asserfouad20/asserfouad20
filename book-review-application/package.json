@@ -1,0 +1,27 @@
+{
+  "name": "book-review-application",
+  "version": "1.0.0",
+  "description": "Server-side book review application with Node.js and Express.js",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [
+    "book-review",
+    "nodejs",
+    "express",
+    "jwt",
+    "authentication"
+  ],
+  "author": "Asser Fouad",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.1",
+    "express-session": "^1.17.3",
+    "jsonwebtoken": "^8.5.1"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.19"
+  }
+}
