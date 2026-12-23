@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom"; // ← import useNavigate
 import axios from "axios"; // ← import axios
+import { showToast } from "../../utils/toast";
 
 const AddDepartment = () => {
   const [department, setDepartment] = useState({
@@ -32,13 +33,13 @@ const AddDepartment = () => {
     } catch (error) {
       console.error(error);
       const msg = error?.response?.data?.error || "Something went wrong";
-      alert(msg);
+      showToast.error(msg);
     }
   };
 
   return (
-    <div className="max-w-3xl mx-auto mt-40 bg-white p-8 rounded-2xl shadow-2xl w-96">
-      <h2 className="text-center text-2xl font-bold mb-6">
+    <div className="max-w-3xl mx-auto mt-20 md:mt-40 bg-[#242b35] p-4 md:p-8 rounded-2xl shadow-2xl w-full max-w-md md:w-96 border border-gray-700/50">
+      <h2 className="text-center text-xl md:text-2xl font-bold mb-4 md:mb-6 text-gray-100">
         Add New Department
       </h2>
       <form onSubmit={handleSubmit}>
@@ -46,7 +47,7 @@ const AddDepartment = () => {
         <div className="mb-4">
           <label
             htmlFor="dep_name"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-gray-300"
           >
             Department Name
           </label>
@@ -57,7 +58,7 @@ const AddDepartment = () => {
             placeholder="Enter Dept Name"
             value={department.dep_name}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out"
+            className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
           />
         </div>
 
@@ -65,7 +66,7 @@ const AddDepartment = () => {
         <div className="mb-4">
           <label
             htmlFor="description"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-gray-300"
           >
             Description
           </label>
@@ -76,14 +77,14 @@ const AddDepartment = () => {
             placeholder="Description"
             value={department.description}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out"
+            className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
           />
         </div>
 
         {/* Submit Button */}
         <button
           type="submit"
-          className="w-full bg-teal-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-teal-700 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95 shadow-md hover:shadow-lg"
+          className="w-full bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#242b35]"
         >
           Add Department
         </button>
@@ -91,7 +92,7 @@ const AddDepartment = () => {
         {/* Back Link */}
         <Link
           to="/admin-dashboard/departments"
-          className="inline-block mt-4 text-teal-600 hover:underline"
+          className="inline-block mt-4 text-blue-400 hover:text-blue-300 hover:underline"
         >
           ← Back to Departments
         </Link>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate, useParams, Link } from "react-router-dom";
+import { showToast } from "../../utils/toast";
 
 export default function EditEmployee() {
   const { id } = useParams();
@@ -51,11 +52,11 @@ export default function EditEmployee() {
             department: employee.department,
           }));
         } else {
-          alert(data.error || "Failed to load employee");
+          showToast.error(data.error || "Failed to load employee");
         }
       } catch (err) {
         console.error("Error loading employee:", err);
-        alert("Server error while loading employee");
+        showToast.error("Server error while loading employee");
       }
     };
 
@@ -94,26 +95,29 @@ export default function EditEmployee() {
       if (res.data.success) {
         navigate("/admin-dashboard/employees");
       } else {
-        alert(res.data.error);
+        showToast.error(res.data.error);
       }
     } catch (err) {
       console.error("Update employee error:", err);
-      alert(err.response?.data?.error || "Server error");
+      showToast.error(err.response?.data?.error || "Server error");
     } finally {
       setSubmitting(false);
     }
   };
 
+  const inputClasses = "mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out";
+  const labelClasses = "block text-sm font-medium text-gray-300";
+
   return (
-    <div className="max-w-4xl mx-auto mt-20 bg-white p-8 rounded-3xl shadow-2xl">
-      <h2 className="text-2xl font-bold mb-6">Edit Employee</h2>
+    <div className="max-w-4xl mx-auto mt-8 md:mt-20 bg-[#242b35] p-4 md:p-8 rounded-3xl shadow-2xl border border-gray-700/50">
+      <h2 className="text-xl md:text-2xl font-bold mb-4 md:mb-6 text-gray-100">Edit Employee</h2>
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 md:grid-cols-3 gap-6"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"
       >
         {/* Name */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className={labelClasses}>
             Name
           </label>
           <input
@@ -123,20 +127,20 @@ export default function EditEmployee() {
             value={employee.name}
             onChange={handleChange}
             required
-            className="mt-1 block w-full border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out"
+            className={inputClasses}
           />
         </div>
 
         {/* Marital Status */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className={labelClasses}>
             Marital Status
           </label>
           <select
             name="maritalStatus"
             value={employee.maritalStatus}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out"
+            className={inputClasses}
           >
             <option value="">Select Status</option>
             <option>Single</option>
@@ -146,7 +150,7 @@ export default function EditEmployee() {
 
         {/* Designation */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className={labelClasses}>
             Designation
           </label>
           <input
@@ -156,13 +160,13 @@ export default function EditEmployee() {
             placeholder="Designation"
             value={employee.designation}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out"
+            className={inputClasses}
           />
         </div>
 
         {/* Salary */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className={labelClasses}>
             Salary
           </label>
           <input
@@ -172,12 +176,12 @@ export default function EditEmployee() {
             placeholder="Salary In USD"
             value={employee.salary}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out"
+            className={inputClasses}
           />
         </div>
         {/* Department */}
-        <div className="col-span-2">
-          <label className="block text-sm font-medium text-gray-700">
+        <div className="md:col-span-2 lg:col-span-2">
+          <label className={labelClasses}>
             Department
           </label>
           <select
@@ -185,7 +189,7 @@ export default function EditEmployee() {
             name="department"
             value={employee.department?._id || ""}
             onChange={handleChange}
-            className="mt-1 block w-full border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out"
+            className={inputClasses}
           >
             <option value="">Select Department</option>
             {departments.map((dep) => (
@@ -197,17 +201,17 @@ export default function EditEmployee() {
         </div>
 
         {/* Submit & Back */}
-        <div className="md:col-span-3 flex justify-center items-center space-x-6 mt-6">
+        <div className="md:col-span-2 lg:col-span-3 flex flex-col sm:flex-row justify-center items-center gap-4 sm:space-x-6 sm:gap-0 mt-6">
           <Link
             to="/admin-dashboard/employees"
-            className="text-teal-600 hover:underline"
+            className="text-blue-400 hover:text-blue-300 hover:underline focus:outline-none transition-all duration-200 ease-in-out"
           >
             ← Back to Employees
           </Link>
           <button
             type="submit"
             disabled={submitting}
-            className="bg-teal-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-teal-700 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95 shadow-md hover:shadow-lg disabled:opacity-50 disabled:transform-none"
+            className="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#242b35] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
           >
             {submitting ? "Updating…" : "Update Employee"}
           </button>

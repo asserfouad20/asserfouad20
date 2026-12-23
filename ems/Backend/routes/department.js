@@ -1,27 +1,31 @@
 import express from "express";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, authorize } from "../middleware/authMiddleware.js";
 import {
   getDepartments,
   addDepartment,
   getDepartment,
   updateDepartment,
-  deleteDepartment, // ← pull in the correct function name
+  deleteDepartment,
 } from "../controllers/departmentController.js";
 
 const router = express.Router();
 
+// All department management is admin-only
+router.use(protect, authorize("admin"));
+
 // GET  /api/department           → list all
-router.get("/", protect, getDepartments);
+router.get("/", getDepartments);
 
 // POST /api/department/add       → create new
-router.post("/add", protect, addDepartment);
+router.post("/add", addDepartment);
 
 // GET  /api/department/:id       → fetch one
-router.get("/:id", protect, getDepartment);
+router.get("/:id", getDepartment);
 
 // PUT  /api/department/:id       → update
-router.put("/:id", protect, updateDepartment);
+router.put("/:id", updateDepartment);
 
-router.delete("/:id", protect, deleteDepartment);
+// DELETE /api/department/:id     → delete
+router.delete("/:id", deleteDepartment);
 
 export default router;

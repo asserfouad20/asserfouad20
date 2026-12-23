@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import DataTable from "react-data-table-component";
+import { FaDownload } from "react-icons/fa";
+import { exportToCsv } from "../../utils/csv";
 
 const AttendanceReport = () => {
   const [reportData, setReportData] = useState(null);
@@ -103,7 +105,7 @@ const AttendanceReport = () => {
   const columns = [
     {
       name: "Date",
-      selector: (row) => new Date(row.date).toLocaleDateString(),
+      selector: (row) => new Date(row.date).toLocaleDateString(undefined, { timeZone: "UTC" }),
       sortable: true,
       width: "120px",
     },
@@ -163,7 +165,7 @@ const AttendanceReport = () => {
   );
 
   return (
-    <div className="p-6">
+    <div className="p-3 md:p-6">
       {toast.show && (
         <div
           className={`fixed top-0 left-0 sm:top-4 sm:left-4 lg:top-6 lg:left-6 z-50 ${
@@ -174,22 +176,22 @@ const AttendanceReport = () => {
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-lg p-6">
-        <h2 className="text-2xl font-bold text-gray-800 mb-6">
+      <div className="bg-[#242b35] rounded-xl shadow-lg p-3 md:p-6 border border-gray-700/50">
+        <h2 className="text-lg md:text-2xl font-bold text-gray-100 mb-4 md:mb-6">
           Attendance Report
         </h2>
 
         {/* Filters */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4 md:mb-6">
           <div>
-            <label className="block text-gray-700 font-medium mb-2">
+            <label className="block text-gray-300 font-medium mb-2">
               Employee
             </label>
             <select
               name="employeeId"
               value={filters.employeeId}
               onChange={handleFilterChange}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out"
+              className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
             >
               <option value="">All Employees</option>
               {employees.map((emp) => (
@@ -201,14 +203,14 @@ const AttendanceReport = () => {
           </div>
 
           <div>
-            <label className="block text-gray-700 font-medium mb-2">
+            <label className="block text-gray-300 font-medium mb-2">
               Month
             </label>
             <select
               name="month"
               value={filters.month}
               onChange={handleFilterChange}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out"
+              className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
             >
               {months.map((month) => (
                 <option key={month.value} value={month.value}>
@@ -219,12 +221,12 @@ const AttendanceReport = () => {
           </div>
 
           <div>
-            <label className="block text-gray-700 font-medium mb-2">Year</label>
+            <label className="block text-gray-300 font-medium mb-2">Year</label>
             <select
               name="year"
               value={filters.year}
               onChange={handleFilterChange}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out"
+              className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
             >
               {years.map((year) => (
                 <option key={year} value={year}>
@@ -237,7 +239,7 @@ const AttendanceReport = () => {
           <div className="flex items-end">
             <button
               onClick={fetchReport}
-              className="w-full bg-teal-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-teal-700 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95 shadow-md hover:shadow-lg"
+              className="w-full bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#242b35]"
             >
               Generate Report
             </button>
@@ -246,97 +248,163 @@ const AttendanceReport = () => {
 
         {/* Summary Cards */}
         {reportData && reportData.summary && (
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4 mb-6">
-            <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-              <p className="text-gray-600 text-sm font-medium">Total Days</p>
-              <p className="text-2xl font-bold text-gray-800">
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 md:gap-4 mb-4 md:mb-6">
+            <div className="bg-[#1a1f26] rounded-lg p-4 border border-gray-700">
+              <p className="text-gray-400 text-sm font-medium">Total Days</p>
+              <p className="text-2xl font-bold text-gray-100">
                 {reportData.summary.totalDays}
               </p>
             </div>
 
-            <div className="bg-green-50 rounded-lg p-4 border border-green-200">
-              <p className="text-green-600 text-sm font-medium">Present</p>
-              <p className="text-2xl font-bold text-green-800">
+            <div className="bg-[#1a1f26] rounded-lg p-4 border border-green-700/50">
+              <p className="text-green-400 text-sm font-medium">Present</p>
+              <p className="text-2xl font-bold text-green-300">
                 {reportData.summary.present}
               </p>
             </div>
 
-            <div className="bg-red-50 rounded-lg p-4 border border-red-200">
-              <p className="text-red-600 text-sm font-medium">Absent</p>
-              <p className="text-2xl font-bold text-red-800">
+            <div className="bg-[#1a1f26] rounded-lg p-4 border border-red-700/50">
+              <p className="text-red-400 text-sm font-medium">Absent</p>
+              <p className="text-2xl font-bold text-red-300">
                 {reportData.summary.absent}
               </p>
             </div>
 
-            <div className="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
-              <p className="text-yellow-600 text-sm font-medium">Late</p>
-              <p className="text-2xl font-bold text-yellow-800">
+            <div className="bg-[#1a1f26] rounded-lg p-4 border border-yellow-700/50">
+              <p className="text-yellow-400 text-sm font-medium">Late</p>
+              <p className="text-2xl font-bold text-yellow-300">
                 {reportData.summary.late}
               </p>
             </div>
 
-            <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
-              <p className="text-blue-600 text-sm font-medium">Half-Day</p>
-              <p className="text-2xl font-bold text-blue-800">
+            <div className="bg-[#1a1f26] rounded-lg p-4 border border-blue-700/50">
+              <p className="text-blue-400 text-sm font-medium">Half-Day</p>
+              <p className="text-2xl font-bold text-blue-300">
                 {reportData.summary.halfDay}
               </p>
             </div>
 
-            <div className="bg-purple-50 rounded-lg p-4 border border-purple-200">
-              <p className="text-purple-600 text-sm font-medium">WFH</p>
-              <p className="text-2xl font-bold text-purple-800">
+            <div className="bg-[#1a1f26] rounded-lg p-4 border border-purple-700/50">
+              <p className="text-purple-400 text-sm font-medium">WFH</p>
+              <p className="text-2xl font-bold text-purple-300">
                 {reportData.summary.wfh}
               </p>
             </div>
 
-            <div className="bg-gray-50 rounded-lg p-4 border border-gray-300">
-              <p className="text-gray-600 text-sm font-medium">On Leave</p>
-              <p className="text-2xl font-bold text-gray-800">
+            <div className="bg-[#1a1f26] rounded-lg p-4 border border-gray-700">
+              <p className="text-gray-400 text-sm font-medium">On Leave</p>
+              <p className="text-2xl font-bold text-gray-100">
                 {reportData.summary.onLeave}
               </p>
             </div>
 
-            <div className="bg-teal-50 rounded-lg p-4 border border-teal-200">
-              <p className="text-teal-600 text-sm font-medium">Total Hours</p>
-              <p className="text-2xl font-bold text-teal-800">
+            <div className="bg-[#1a1f26] rounded-lg p-4 border border-blue-700/50">
+              <p className="text-blue-400 text-sm font-medium">Total Hours</p>
+              <p className="text-2xl font-bold text-blue-300">
                 {reportData.summary.totalWorkingHours.toFixed(1)}h
               </p>
             </div>
           </div>
         )}
 
+        {/* Export */}
+        {reportData && reportData.records && reportData.records.length > 0 && !loading && (
+          <div className="flex justify-end mb-3">
+            <button
+              onClick={() =>
+                exportToCsv(
+                  `attendance-report-${filters.year}-${String(filters.month).padStart(2, "0")}.csv`,
+                  [
+                    { header: "Date", value: (r) => new Date(r.date).toISOString().slice(0, 10) },
+                    { header: "Employee ID", value: (r) => r.employee?.employeeId || "" },
+                    { header: "Name", value: (r) => r.employee?.userId?.name || "" },
+                    { header: "Department", value: (r) => r.employee?.department?.dep_name || "" },
+                    { header: "Status", value: (r) => r.status },
+                    { header: "Time In", value: (r) => r.timeIn || "" },
+                    { header: "Time Out", value: (r) => r.timeOut || "" },
+                    { header: "Hours", value: (r) => r.workingHours ?? "" },
+                    { header: "Remarks", value: (r) => r.remarks || "" },
+                  ],
+                  [...reportData.records].sort((a, b) => new Date(a.date) - new Date(b.date))
+                )
+              }
+              className="flex items-center gap-2 bg-[#1a1f26] border border-gray-600 text-gray-200 px-3 py-2 rounded-lg text-sm hover:border-blue-500 hover:text-blue-400"
+            >
+              <FaDownload /> Export CSV
+            </button>
+          </div>
+        )}
+
         {/* Data Table */}
         {loading ? (
           <div className="flex items-center justify-center h-48">
-            <p className="text-gray-500">Generating report...</p>
+            <p className="text-gray-400">Generating report...</p>
           </div>
         ) : reportData && reportData.records ? (
-          <DataTable
+          <div className="overflow-x-auto -mx-3 md:mx-0">
+            <div className="min-w-[700px]">
+              <DataTable
             columns={columns}
             data={reportData.records}
             pagination
-            highlightOnHover
             responsive
             customStyles={{
+              table: {
+                style: {
+                  backgroundColor: "#242b35",
+                  color: "#e5e7eb",
+                },
+              },
               headRow: {
                 style: {
-                  backgroundColor: "#f9fafb",
-                  borderBottom: "2px solid #e5e7eb",
+                  backgroundColor: "#1a1f26",
+                  borderBottom: "2px solid #374151",
+                  minHeight: "52px",
                 },
               },
               headCells: {
                 style: {
                   fontSize: "14px",
                   fontWeight: "600",
-                  color: "#374151",
+                  color: "#9ca3af",
+                },
+              },
+              rows: {
+                style: {
+                  backgroundColor: "#242b35",
+                  borderBottom: "1px solid #374151",
+                  color: "#e5e7eb",
+                  "&:hover": {
+                    backgroundColor: "#2d3748",
+                  },
+                },
+              },
+              cells: {
+                style: {
+                  color: "#e5e7eb",
+                },
+              },
+              pagination: {
+                style: {
+                  backgroundColor: "#1a1f26",
+                  borderTop: "1px solid #374151",
+                  color: "#e5e7eb",
+                },
+                pageButtonsStyle: {
+                  fill: "#9ca3af",
+                  "&:hover": {
+                    fill: "#3b82f6",
+                  },
                 },
               },
             }}
           />
+            </div>
+          </div>
         ) : (
           <div className="flex flex-col items-center justify-center h-48">
-            <p className="text-gray-500 mb-2">No report generated yet</p>
-            <p className="text-gray-400 text-sm">
+            <p className="text-gray-400 mb-2">No report generated yet</p>
+            <p className="text-gray-500 text-sm">
               Select filters and click "Generate Report"
             </p>
           </div>

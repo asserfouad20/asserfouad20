@@ -1,5 +1,6 @@
 // Backend/models/Leave.js
 import mongoose from "mongoose";
+import { LEAVE_TYPES } from "./LeavePolicy.js";
 
 const leaveSchema = new mongoose.Schema({
   employee: {
@@ -9,7 +10,7 @@ const leaveSchema = new mongoose.Schema({
   },
   leaveType: {
     type: String,
-    enum: ["Sick Leave", "Casual Leave", "Annual Leave", "Maternity Leave", "Paternity Leave"],
+    enum: LEAVE_TYPES,
     required: true,
   },
   startDate: {
@@ -26,7 +27,7 @@ const leaveSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ["Pending", "Approved", "Rejected"],
+    enum: ["Pending", "Approved", "Rejected", "Cancelled"],
     default: "Pending",
   },
   appliedAt: {
@@ -40,6 +41,18 @@ const leaveSchema = new mongoose.Schema({
   reviewedAt: {
     type: Date,
   },
+  // Working days requested (weekends & holidays excluded), set when applying.
+  // Older records may not have it; it is then computed on the fly.
+  days: {
+    type: Number,
+  },
+  // Optional note from the reviewer (e.g. reason for rejection)
+  adminComment: {
+    type: String,
+    default: "",
+  },
 });
+
+leaveSchema.index({ employee: 1, startDate: 1 });
 
 export default mongoose.model("Leave", leaveSchema);

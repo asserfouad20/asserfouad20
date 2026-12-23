@@ -1,0 +1,97 @@
+/* Custom toast styles for the EMS application */
+
+/* Confirmation toast container */
+.toast-confirm-container {
+  background: #1e293b !important;
+  border: 1px solid #475569 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
+  padding: 0 !important;
+}
+
+.toast-confirm {
+  padding: 8px 4px;
+}
+
+.toast-confirm-message {
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.toast-confirm-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.toast-confirm-btn {
+  padding: 6px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 0.3px;
+}
+
+.toast-confirm-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.toast-confirm-btn:active {
+  transform: translateY(0);
+}
+
+.toast-confirm-yes {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.toast-confirm-yes:hover {
+  background: #b91c1c;
+}
+
+.toast-confirm-no {
+  background: #475569;
+  color: #e2e8f0;
+}
+
+.toast-confirm-no:hover {
+  background: #64748b;
+}
+
+/* Override default react-toastify styles for dark theme */
+.Toastify__toast {
+  border-radius: 10px !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
+}
+
+.Toastify__toast--success {
+  background: #065f46 !important;
+  border: 1px solid #10b981 !important;
+}
+
+.Toastify__toast--error {
+  background: #7f1d1d !important;
+  border: 1px solid #ef4444 !important;
+}
+
+.Toastify__toast--info {
+  background: #1e3a5f !important;
+  border: 1px solid #3b82f6 !important;
+}
+
+.Toastify__toast--warning {
+  background: #78350f !important;
+  border: 1px solid #f59e0b !important;
+}
+
+.Toastify__progress-bar {
+  height: 3px !important;
+}

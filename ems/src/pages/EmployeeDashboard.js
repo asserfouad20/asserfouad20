@@ -5,10 +5,10 @@ import NavBar from "../components/dashboard.js/NavBar";
 
 const EmployeeDashboard = () => {
   return (
-    <div className="flex">
+    <div className="flex bg-[#0f1419]">
       <Sidebar />
 
-      <div className="flex-1 ml-64 bg-gray-100 h-screen">
+      <div className="flex-1 ml-0 lg:ml-64 bg-[#0f1419] min-h-screen">
         <NavBar />
         <Outlet />
       </div>

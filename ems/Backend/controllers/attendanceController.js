@@ -2,6 +2,21 @@
 
 import Attendance from "../models/Attendance.js";
 import Employee from "../models/Employee.js";
+import { toUTCDate, monthRange, isValidPeriod } from "../utils/dates.js";
+import { isValidId } from "../utils/validate.js";
+
+const STATUSES = ["Present", "Absent", "Late", "Half-Day", "Work from Home", "On Leave"];
+const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+
+/** Hours between "HH:MM" strings; null if either missing, NaN if invalid or negative. */
+function computeHours(timeIn, timeOut) {
+  if (!timeIn || !timeOut) return null;
+  if (!TIME_RE.test(timeIn) || !TIME_RE.test(timeOut)) return NaN;
+  const [inHour, inMin] = timeIn.split(":").map(Number);
+  const [outHour, outMin] = timeOut.split(":").map(Number);
+  const hours = outHour + outMin / 60 - (inHour + inMin / 60);
+  return hours < 0 ? NaN : Math.round(hours * 100) / 100;
+}
 
 /**
  * @desc    Mark attendance for employees (admin only)
@@ -18,6 +33,17 @@ export const markAttendance = async (req, res) => {
     });
   }
 
+  const day = toUTCDate(date);
+  if (!day) {
+    return res.status(400).json({ success: false, error: "Invalid date" });
+  }
+  if (!isValidId(employeeId)) {
+    return res.status(400).json({ success: false, error: "Invalid employee ID" });
+  }
+  if (!STATUSES.includes(status)) {
+    return res.status(400).json({ success: false, error: "Invalid attendance status" });
+  }
+
   try {
     // Verify employee exists
     const employee = await Employee.findById(employeeId);
@@ -29,17 +55,18 @@ export const markAttendance = async (req, res) => {
     }
 
     // Calculate working hours if both timeIn and timeOut are provided
-    let workingHours = null;
-    if (timeIn && timeOut) {
-      const [inHour, inMin] = timeIn.split(":").map(Number);
-      const [outHour, outMin] = timeOut.split(":").map(Number);
-      workingHours = outHour + outMin / 60 - (inHour + inMin / 60);
+    const workingHours = computeHours(timeIn, timeOut);
+    if (Number.isNaN(workingHours)) {
+      return res.status(400).json({
+        success: false,
+        error: "Time out must be a valid time after time in",
+      });
     }
 
     // Check if attendance already exists for this employee on this date
     const existingAttendance = await Attendance.findOne({
       employee: employeeId,
-      date: new Date(date),
+      date: day,
     });
 
     if (existingAttendance) {
@@ -47,7 +74,7 @@ export const markAttendance = async (req, res) => {
       existingAttendance.status = status;
       existingAttendance.timeIn = timeIn || existingAttendance.timeIn;
       existingAttendance.timeOut = timeOut || existingAttendance.timeOut;
-      existingAttendance.workingHours = workingHours || existingAttendance.workingHours;
+      existingAttendance.workingHours = workingHours ?? existingAttendance.workingHours;
       existingAttendance.remarks = remarks || existingAttendance.remarks;
       existingAttendance.markedBy = req.user._id;
       existingAttendance.updatedAt = Date.now();
@@ -64,7 +91,7 @@ export const markAttendance = async (req, res) => {
     // Create new attendance record
     const attendance = await Attendance.create({
       employee: employeeId,
-      date: new Date(date),
+      date: day,
       status,
       timeIn,
       timeOut,
@@ -100,16 +127,19 @@ export const getAttendance = async (req, res) => {
     let query = {};
 
     if (employeeId) {
+      if (!isValidId(employeeId)) {
+        return res.status(400).json({ success: false, error: "Invalid employee ID" });
+      }
       query.employee = employeeId;
     }
 
     if (startDate || endDate) {
       query.date = {};
       if (startDate) {
-        query.date.$gte = new Date(startDate);
+        query.date.$gte = toUTCDate(startDate) || new Date(startDate);
       }
       if (endDate) {
-        query.date.$lte = new Date(endDate);
+        query.date.$lte = toUTCDate(endDate) || new Date(endDate);
       }
     }
 
@@ -166,10 +196,10 @@ export const getMyAttendance = async (req, res) => {
     if (startDate || endDate) {
       query.date = {};
       if (startDate) {
-        query.date.$gte = new Date(startDate);
+        query.date.$gte = toUTCDate(startDate) || new Date(startDate);
       }
       if (endDate) {
-        query.date.$lte = new Date(endDate);
+        query.date.$lte = toUTCDate(endDate) || new Date(endDate);
       }
     }
 
@@ -199,6 +229,13 @@ export const updateAttendance = async (req, res) => {
   const { id } = req.params;
   const { status, timeIn, timeOut, remarks } = req.body;
 
+  if (!isValidId(id)) {
+    return res.status(400).json({ success: false, error: "Invalid attendance ID" });
+  }
+  if (status && !STATUSES.includes(status)) {
+    return res.status(400).json({ success: false, error: "Invalid attendance status" });
+  }
+
   try {
     const attendance = await Attendance.findById(id);
 
@@ -216,11 +253,14 @@ export const updateAttendance = async (req, res) => {
     if (remarks !== undefined) attendance.remarks = remarks;
 
     // Recalculate working hours if both times are present
-    if (attendance.timeIn && attendance.timeOut) {
-      const [inHour, inMin] = attendance.timeIn.split(":").map(Number);
-      const [outHour, outMin] = attendance.timeOut.split(":").map(Number);
-      attendance.workingHours = outHour + outMin / 60 - (inHour + inMin / 60);
+    const hours = computeHours(attendance.timeIn, attendance.timeOut);
+    if (Number.isNaN(hours)) {
+      return res.status(400).json({
+        success: false,
+        error: "Time out must be a valid time after time in",
+      });
     }
+    if (hours !== null) attendance.workingHours = hours;
 
     attendance.markedBy = req.user._id;
     attendance.updatedAt = Date.now();
@@ -248,6 +288,9 @@ export const updateAttendance = async (req, res) => {
  */
 export const deleteAttendance = async (req, res) => {
   const { id } = req.params;
+  if (!isValidId(id)) {
+    return res.status(400).json({ success: false, error: "Invalid attendance ID" });
+  }
 
   try {
     const attendance = await Attendance.findByIdAndDelete(id);
@@ -284,14 +327,19 @@ export const getAttendanceReport = async (req, res) => {
     let query = {};
 
     if (employeeId) {
+      if (!isValidId(employeeId)) {
+        return res.status(400).json({ success: false, error: "Invalid employee ID" });
+      }
       query.employee = employeeId;
     }
 
-    // Filter by month and year
+    // Filter by month and year (UTC range, so the last day of the month is included)
     if (month && year) {
-      const startDate = new Date(year, month - 1, 1);
-      const endDate = new Date(year, month, 0);
-      query.date = { $gte: startDate, $lte: endDate };
+      if (!isValidPeriod(month, year)) {
+        return res.status(400).json({ success: false, error: "Invalid month or year" });
+      }
+      const { start, end } = monthRange(year, month);
+      query.date = { $gte: start, $lt: end };
     }
 
     const attendanceRecords = await Attendance.find(query).populate({

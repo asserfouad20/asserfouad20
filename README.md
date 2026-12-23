@@ -1,4 +1,4 @@
-<h1 align="center">Hi 👋, I'm Asser Ahmed Fouad</h1>
+<h1 align="center">Hi, I'm Asser Ahmed Fouad</h1>
 <h3 align="center">A passionate full-stack developer from Egypt</h3>
 
 <p align="left"> <img src="https://komarev.com/ghpvc/?username=asserfouad20&label=Profile%20views&color=0e75b6&style=flat" alt="asserfouad20" /> </p>
@@ -7,13 +7,13 @@
 
 <p align="left"> <a href="https://twitter.com/asserfouad635" target="blank"><img src="https://img.shields.io/twitter/follow/asserfouad635?logo=twitter&style=for-the-badge" alt="asserfouad635" /></a> </p>
 
-- 👨‍💻 All of my projects are available at [https://asserfouad20.github.io/frontend-projects/](https://asserfouad20.github.io/frontend-projects/)
+- All of my projects are available at [https://asserfouad20.github.io/frontend-projects/](https://asserfouad20.github.io/frontend-projects/)
 
-- 💬 Ask me about **React.js, Node.js, Express.js**
+- Ask me about **React.js, Node.js, Express.js**
 
-- 📫 How to reach me **asserousy@gmail.com**
+- How to reach me **asserousy@gmail.com**
 
-- 📄 Know about my experiences [https://drive.google.com/file/d/1GPCzUnU-1-ipqvFt--9m4Ap0_sC-nXDJ/view](https://drive.google.com/file/d/1GPCzUnU-1-ipqvFt--9m4Ap0_sC-nXDJ/view)
+- Know about my experiences [https://drive.google.com/file/d/1GPCzUnU-1-ipqvFt--9m4Ap0_sC-nXDJ/view](https://drive.google.com/file/d/1GPCzUnU-1-ipqvFt--9m4Ap0_sC-nXDJ/view)
 
 <h3 align="left">Connect with me:</h3>
 <p align="left">

@@ -6,18 +6,60 @@ import User from "../models/User.js";
 import Employee from "../models/Employee.js";
 import fs from "fs";
 import Department from "../models/Department.js";
-import { response } from "express";
+import Notification from "../models/Notification.js";
+import Leave from "../models/Leave.js";
+import Salary from "../models/Salary.js";
+import Attendance from "../models/Attendance.js";
+import { isValidId } from "../utils/validate.js";
 
-// 1️⃣ Set up Multer storage & upload middleware
+// Set up Multer storage & upload middleware
+const UPLOAD_DIR = "public/uploads";
+const ALLOWED_IMAGE_TYPES = {
+  "image/jpeg": [".jpg", ".jpeg"],
+  "image/png": [".png"],
+  "image/webp": [".webp"],
+  "image/gif": [".gif"],
+};
+const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
+
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, "public/uploads"),
+  destination: (req, file, cb) => {
+    fs.mkdir(UPLOAD_DIR, { recursive: true }, (err) => cb(err, UPLOAD_DIR));
+  },
   filename: (req, file, cb) =>
-    cb(null, Date.now() + path.extname(file.originalname)),
+    cb(null, Date.now() + path.extname(file.originalname).toLowerCase()),
 });
-export const upload = multer({ storage });
 
-// 2️⃣ CREATE: addEmployee
+export const upload = multer({
+  storage,
+  limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    const allowedExts = ALLOWED_IMAGE_TYPES[file.mimetype];
+    if (allowedExts && allowedExts.includes(ext)) return cb(null, true);
+    cb(new multer.MulterError("LIMIT_UNEXPECTED_FILE", "profileImage"));
+  },
+});
+
+/** upload.single("profileImage") that answers with JSON instead of crashing on bad files. */
+export const uploadProfileImage = (req, res, next) => {
+  upload.single("profileImage")(req, res, (err) => {
+    if (!err) return next();
+    let message = "Image upload failed";
+    if (err.code === "LIMIT_FILE_SIZE") message = "Profile image must be 2 MB or smaller";
+    else if (err.code === "LIMIT_UNEXPECTED_FILE")
+      message = "Profile image must be a JPG, PNG, WEBP or GIF file";
+    return res.status(400).json({ success: false, error: message });
+  });
+};
+
+const removeUploadedFile = (file) => {
+  if (file?.path) fs.unlink(file.path, () => {});
+};
+
+// CREATE: addEmployee
 export const addEmployee = async (req, res) => {
+  let newUser = null;
   try {
     const {
       name,
@@ -34,14 +76,28 @@ export const addEmployee = async (req, res) => {
     } = req.body;
 
     if (!name || !email || !password) {
+      removeUploadedFile(req.file);
       return res.status(400).json({
         success: false,
         error: "Name, email, and password are required",
       });
     }
+    if (role && !["admin", "employee"].includes(role)) {
+      removeUploadedFile(req.file);
+      return res.status(400).json({ success: false, error: "Invalid role" });
+    }
+
+    // Email has no unique index on the User model, so check it here
+    if (await User.exists({ email })) {
+      removeUploadedFile(req.file);
+      return res.status(400).json({
+        success: false,
+        error: "email already exists. Please use a different email.",
+      });
+    }
 
     // create User (password will be hashed by User model's pre-save hook)
-    const newUser = await new User({
+    newUser = await new User({
       name,
       email,
       password,
@@ -65,6 +121,10 @@ export const addEmployee = async (req, res) => {
   } catch (err) {
     console.error("addEmployee error:", err);
 
+    // Don't leave a login account behind without an employee record
+    if (newUser) await User.deleteOne({ _id: newUser._id }).catch(() => {});
+    removeUploadedFile(req.file);
+
     // Handle specific MongoDB duplicate key errors
     if (err.code === 11000) {
       const field = Object.keys(err.keyPattern)[0];
@@ -80,7 +140,7 @@ export const addEmployee = async (req, res) => {
   }
 };
 
-// 3️⃣ READ ALL: getEmployees
+// READ ALL: getEmployees
 export const getEmployees = async (req, res) => {
   try {
     const list = await Employee.find()
@@ -94,9 +154,12 @@ export const getEmployees = async (req, res) => {
   }
 };
 
-// 4️⃣ READ ONE: getEmployee
+// READ ONE: getEmployee
 export const getEmployee = async (req, res) => {
   const { id } = req.params;
+  if (!isValidId(id)) {
+    return res.status(400).json({ success: false, error: "Invalid employee ID" });
+  }
   try {
     const emp = await Employee.findById(id)
       .populate("userId", "name profileImage") // bring back name + profileImage
@@ -111,14 +174,36 @@ export const getEmployee = async (req, res) => {
   }
 };
 
-// 6️⃣ DELETE: deleteEmployee
+// DELETE: deleteEmployee
 export const deleteEmployee = async (req, res) => {
+  if (!isValidId(req.params.id)) {
+    return res.status(400).json({ success: false, error: "Invalid employee ID" });
+  }
   try {
-    const emp = await Employee.findByIdAndDelete(req.params.id);
+    const emp = await Employee.findById(req.params.id);
     if (!emp) {
-      return res.status(404).json({ success: false, error: "Not found" });
+      return res.status(404).json({ success: false, error: "Employee not found" });
     }
-    return res.json({ success: true, message: "Deleted" });
+    if (String(emp.userId) === String(req.user._id)) {
+      return res
+        .status(400)
+        .json({ success: false, error: "You cannot delete your own account" });
+    }
+
+    // Delete all related records, then the login account and the employee
+    await Promise.all([
+      Leave.deleteMany({ employee: emp._id }),
+      Salary.deleteMany({ employee: emp._id }),
+      Attendance.deleteMany({ employee: emp._id }),
+      Notification.deleteMany({ user: emp.userId }),
+    ]);
+    await User.findByIdAndDelete(emp.userId);
+    await Employee.findByIdAndDelete(emp._id);
+
+    return res.json({
+      success: true,
+      message: "Employee and all related records deleted successfully",
+    });
   } catch (err) {
     console.error("deleteEmployee error:", err);
     return res.status(500).json({ success: false, error: "Server error" });
@@ -128,27 +213,35 @@ export const deleteEmployee = async (req, res) => {
 export const updateEmployee = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, role, maritalStatus, designation, department, salary } =
-      req.body;
+    if (!isValidId(id)) {
+      removeUploadedFile(req.file);
+      return res.status(400).json({ success: false, error: "Invalid employee ID" });
+    }
+    const { name, maritalStatus, designation, department, salary } = req.body;
 
     // Find both docs
     const employee = await Employee.findById(id);
     if (!employee) {
+      removeUploadedFile(req.file);
       return res
         .status(404)
         .json({ success: false, error: "Employee not found" });
     }
     const user = await User.findById(employee.userId);
     if (!user) {
+      removeUploadedFile(req.file);
       return res.status(404).json({ success: false, error: "User not found" });
     }
 
-    // Perform updates and return the new docs
+    const userUpdate = { name };
+    if (req.file) userUpdate.profileImage = req.file.filename;
+
+    // Perform updates and return the new docs (never send the password hash)
     const updatedUser = await User.findByIdAndUpdate(
       employee.userId,
-      { name },
+      userUpdate,
       { new: true }
-    );
+    ).select("-password");
     const updatedEmployee = await Employee.findByIdAndUpdate(
       id,
       { maritalStatus, designation, salary, department },

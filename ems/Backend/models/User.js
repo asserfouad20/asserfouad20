@@ -8,6 +8,9 @@ const userSchema = new mongoose.Schema({
   password: String,
   role: { type: String, enum: ["admin", "employee"], default: "employee" },
   profileImage: { type: String, default: "" },
+  // Password reset: only a SHA-256 hash of the emailed token is stored
+  resetPasswordToken: { type: String, select: false },
+  resetPasswordExpires: { type: Date, select: false },
 });
 
 // Pre‑save hook

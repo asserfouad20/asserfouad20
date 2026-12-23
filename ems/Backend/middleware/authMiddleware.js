@@ -31,7 +31,21 @@ export async function protect(req, res, next) {
     req.user = user;
     next();
   } catch (err) {
-    console.error("authMiddleware error:", err);
+    console.error("authMiddleware error:", err.message);
     return res.status(401).json({ success: false, error: "Unauthorized" });
   }
+}
+
+/**
+ * Role guard. Use after `protect`:  router.get("/", protect, authorize("admin"), handler)
+ */
+export function authorize(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res
+        .status(403)
+        .json({ success: false, error: "You do not have permission to perform this action" });
+    }
+    next();
+  };
 }

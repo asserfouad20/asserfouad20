@@ -27,6 +27,14 @@ const SalarySchema = new mongoose.Schema({
     type: Date,
     required: true,
   },
+  // Pay period this record covers (set on every new record; older records may lack it)
+  periodMonth: { type: Number, min: 1, max: 12 },
+  periodYear: { type: Number },
+  // Breakdown filled in by the payroll run
+  attendanceDeduction: { type: Number, default: 0 },
+  absentDays: { type: Number, default: 0 },
+  workingDays: { type: Number },
+  source: { type: String, enum: ["manual", "payroll"], default: "manual" },
   createdAt: {
     type: Date,
     default: Date.now,
@@ -36,5 +44,11 @@ const SalarySchema = new mongoose.Schema({
     default: Date.now,
   },
 });
+
+// One payroll-run record per employee per month (manual entries, e.g. bonuses, are not limited)
+SalarySchema.index(
+  { employee: 1, periodYear: 1, periodMonth: 1 },
+  { unique: true, partialFilterExpression: { source: "payroll" } }
+);
 
 export default mongoose.model("Salary", SalarySchema);

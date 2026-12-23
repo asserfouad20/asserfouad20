@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate, useParams, Link } from "react-router-dom";
+import { showToast } from "../../utils/toast";
 
 export default function AddSalary() {
   const { id } = useParams();
@@ -23,7 +24,7 @@ export default function AddSalary() {
 
   const [submitting, setSubmitting] = useState(false);
 
-  // 1️⃣ Load departments
+  // Load departments
   useEffect(() => {
     axios
       .get("/api/department", {
@@ -35,7 +36,7 @@ export default function AddSalary() {
       .catch((err) => console.error("Could not load departments", err));
   }, []);
 
-  // 2️⃣ When department changes, fetch its employees
+  // When department changes, fetch its employees
   const handleDepartment = async (e) => {
     const depId = e.target.value;
     // reset the form’s employee picker
@@ -60,13 +61,13 @@ export default function AddSalary() {
     }
   };
 
-  // 3️⃣ Handle any other form field changes
+  // Handle any other form field changes
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
   };
 
-  // 4️⃣ Submit the form
+  // Submit the form
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -78,28 +79,30 @@ export default function AddSalary() {
       if (res.data.success) {
         navigate("/admin-dashboard/employees");
       } else {
-        alert(res.data.error);
+        showToast.error(res.data.error);
       }
     } catch (err) {
       console.error("Add salary error:", err);
-      alert(err.response?.data?.error || "Server error");
+      showToast.error(err.response?.data?.error || "Server error");
     } finally {
       setSubmitting(false);
     }
   };
-  const inputStyles = `mt-1 block w-full border border-gray-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-300 ease-in-out`;
-  // 5️⃣ The actual return at component level:
+
+  const inputClasses = "mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out";
+  const labelClasses = "block text-sm font-medium text-gray-300";
+
   return (
-    <div className="max-w-4xl mx-auto mt-20 bg-white p-8 rounded-3xl shadow-2xl">
-      <h2 className="text-2xl font-bold mb-6">Add Salary</h2>
+    <div className="max-w-4xl mx-auto mt-8 md:mt-20 bg-[#242b35] p-4 md:p-8 rounded-3xl shadow-2xl border border-gray-700/50">
+      <h2 className="text-xl md:text-2xl font-bold mb-4 md:mb-6 text-gray-100">Add Salary</h2>
 
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 md:grid-cols-3 gap-6"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"
       >
         {/* Department */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className={labelClasses}>
             Department
           </label>
           <select
@@ -107,7 +110,7 @@ export default function AddSalary() {
             value={form.department}
             onChange={handleDepartment}
             required
-            className={inputStyles}
+            className={inputClasses}
           >
             <option value="">Select Department</option>
             {departments.map((dep) => (
@@ -120,7 +123,7 @@ export default function AddSalary() {
 
         {/* Employee */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className={labelClasses}>
             Employee
           </label>
           <select
@@ -128,7 +131,7 @@ export default function AddSalary() {
             value={form.employee}
             onChange={handleChange}
             required
-            className={inputStyles}
+            className={inputClasses}
           >
             <option value="">Select Employee</option>
             {employees.map((emp) => (
@@ -141,7 +144,7 @@ export default function AddSalary() {
 
         {/* Basic Salary */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className={labelClasses}>
             Basic Salary
           </label>
           <input
@@ -151,13 +154,13 @@ export default function AddSalary() {
             value={form.basicSalary}
             onChange={handleChange}
             required
-            className={inputStyles}
+            className={inputClasses}
           />
         </div>
 
         {/* Allowances */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className={labelClasses}>
             Allowances
           </label>
           <input
@@ -167,13 +170,13 @@ export default function AddSalary() {
             value={form.allowances}
             onChange={handleChange}
             required
-            className={inputStyles}
+            className={inputClasses}
           />
         </div>
 
         {/* Deductions */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className={labelClasses}>
             Deductions
           </label>
           <input
@@ -183,13 +186,13 @@ export default function AddSalary() {
             value={form.deductions}
             onChange={handleChange}
             required
-            className={inputStyles}
+            className={inputClasses}
           />
         </div>
 
         {/* Pay Date */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
+          <label className={labelClasses}>
             Pay Date
           </label>
           <input
@@ -198,22 +201,22 @@ export default function AddSalary() {
             value={form.payDate}
             onChange={handleChange}
             required
-            className={inputStyles}
+            className={inputClasses}
           />
         </div>
 
         {/* Submit & Back */}
-        <div className="md:col-span-3 flex justify-center items-center space-x-6 mt-6">
+        <div className="md:col-span-2 lg:col-span-3 flex flex-col sm:flex-row justify-center items-center gap-4 sm:space-x-6 sm:gap-0 mt-6">
           <Link
             to="/admin-dashboard/employees"
-            className="text-teal-600 hover:underline transition-colors duration-200 ease-in-out"
+            className="text-blue-400 hover:text-blue-300 hover:underline focus:outline-none transition-all duration-200 ease-in-out"
           >
             ← Back to Employees
           </Link>
           <button
             type="submit"
             disabled={submitting}
-            className="bg-teal-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-teal-700 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95 shadow-md hover:shadow-lg disabled:opacity-50 disabled:transform-none"
+            className="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#242b35] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
           >
             {submitting ? "Saving…" : "Save Salary"}
           </button>

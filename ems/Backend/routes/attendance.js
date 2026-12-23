@@ -1,7 +1,7 @@
 // Backend/routes/attendance.js
 
 import express from "express";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, authorize } from "../middleware/authMiddleware.js";
 import {
   markAttendance,
   getAttendance,
@@ -12,15 +12,16 @@ import {
 } from "../controllers/attendanceController.js";
 
 const router = express.Router();
+const admin = [protect, authorize("admin")];
+
+// Employee route (before :id routes)
+router.get("/my-attendance", protect, getMyAttendance);
 
 // Admin routes
-router.post("/mark", protect, markAttendance);
-router.get("/", protect, getAttendance);
-router.get("/report", protect, getAttendanceReport);
-router.put("/:id", protect, updateAttendance);
-router.delete("/:id", protect, deleteAttendance);
-
-// Employee route
-router.get("/my-attendance", protect, getMyAttendance);
+router.post("/mark", ...admin, markAttendance);
+router.get("/", ...admin, getAttendance);
+router.get("/report", ...admin, getAttendanceReport);
+router.put("/:id", ...admin, updateAttendance);
+router.delete("/:id", ...admin, deleteAttendance);
 
 export default router;
