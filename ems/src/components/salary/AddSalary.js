@@ -1,11 +1,10 @@
 // src/components/employees/AddSalary.js
 import React, { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { showToast } from "../../utils/toast";
 
 export default function AddSalary() {
-  const { id } = useParams();
   const navigate = useNavigate();
 
   // For dropdowns

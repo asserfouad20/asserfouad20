@@ -1,12 +1,9 @@
 import React from "react";
-import { useAuth } from "../context/authContext";
 import AdminSidebar from "../components/dashboard.js/AdminSideBar";
 import NavBar from "../components/dashboard.js/NavBar";
 import { Outlet } from "react-router-dom";
 
 const AdminDashboard = () => {
-  const { user } = useAuth();
-
   return (
     <div className="flex bg-[#0f1419]">
       <AdminSidebar />

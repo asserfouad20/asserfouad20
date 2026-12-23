@@ -28,6 +28,7 @@ const Attendance = () => {
   useEffect(() => {
     fetchAttendance();
     fetchEmployees();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -37,6 +38,7 @@ const Attendance = () => {
       }, 3000);
       return () => clearTimeout(timer);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toast.show]);
 
   useEffect(() => {

@@ -6,7 +6,6 @@ import {
   FaUser,
   FaBuilding,
   FaCalendar,
-  FaMoneyBill,
   FaCog,
   FaMoneyBillWave,
   FaClipboardList,

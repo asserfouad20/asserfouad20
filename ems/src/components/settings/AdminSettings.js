@@ -4,8 +4,6 @@ import {
   FaLock,
   FaBuilding,
   FaCalendarAlt,
-  FaCheckCircle,
-  FaExclamationCircle,
   FaEdit,
 } from "react-icons/fa";
 

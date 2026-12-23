@@ -145,7 +145,7 @@ export default function ViewSalary() {
   const [salaries, setSalaries] = useState([]);
   const [filtered, setFiltered] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState("");
+  const [search] = useState("");
 
   useEffect(() => {
     const fetch = async () => {

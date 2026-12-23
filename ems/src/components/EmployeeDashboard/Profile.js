@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { FaUser, FaEnvelope, FaPhone, FaMapMarkerAlt, FaBriefcase } from "react-icons/fa";
+import { FaUser, FaEnvelope, FaBriefcase } from "react-icons/fa";
 
 const Profile = () => {
   const [employee, setEmployee] = useState(null);
