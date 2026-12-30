@@ -4,16 +4,17 @@ import path from "path";
 import bcrypt from "bcrypt";
 import User from "../models/User.js";
 import Employee from "../models/Employee.js";
-import fs from "fs";
 import Department from "../models/Department.js";
+import Image from "../models/Image.js";
+import { deleteImageByName } from "./imageController.js";
 import Notification from "../models/Notification.js";
 import Leave from "../models/Leave.js";
 import Salary from "../models/Salary.js";
 import Attendance from "../models/Attendance.js";
 import { isValidId } from "../utils/validate.js";
 
-// Set up Multer storage & upload middleware
-const UPLOAD_DIR = "public/uploads";
+// Set up Multer upload middleware. The file is kept in memory and then saved
+// to the database (see models/Image.js), not to disk.
 const ALLOWED_IMAGE_TYPES = {
   "image/jpeg": [".jpg", ".jpeg"],
   "image/png": [".png"],
@@ -22,16 +23,8 @@ const ALLOWED_IMAGE_TYPES = {
 };
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    fs.mkdir(UPLOAD_DIR, { recursive: true }, (err) => cb(err, UPLOAD_DIR));
-  },
-  filename: (req, file, cb) =>
-    cb(null, Date.now() + path.extname(file.originalname).toLowerCase()),
-});
-
 export const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
   fileFilter: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
@@ -43,18 +36,35 @@ export const upload = multer({
 
 /** upload.single("profileImage") that answers with JSON instead of crashing on bad files. */
 export const uploadProfileImage = (req, res, next) => {
-  upload.single("profileImage")(req, res, (err) => {
-    if (!err) return next();
-    let message = "Image upload failed";
-    if (err.code === "LIMIT_FILE_SIZE") message = "Profile image must be 2 MB or smaller";
-    else if (err.code === "LIMIT_UNEXPECTED_FILE")
-      message = "Profile image must be a JPG, PNG, WEBP or GIF file";
-    return res.status(400).json({ success: false, error: message });
+  upload.single("profileImage")(req, res, async (err) => {
+    if (err) {
+      let message = "Image upload failed";
+      if (err.code === "LIMIT_FILE_SIZE") message = "Profile image must be 2 MB or smaller";
+      else if (err.code === "LIMIT_UNEXPECTED_FILE")
+        message = "Profile image must be a JPG, PNG, WEBP or GIF file";
+      return res.status(400).json({ success: false, error: message });
+    }
+    if (!req.file) return next();
+    try {
+      const image = await Image.create({
+        data: req.file.buffer,
+        contentType: req.file.mimetype,
+        size: req.file.size,
+      });
+      // Controllers save this name on the user; it is served at /uploads/<name>
+      req.file.filename = `${image._id}${path.extname(req.file.originalname).toLowerCase()}`;
+      req.file.buffer = undefined;
+      return next();
+    } catch (saveErr) {
+      console.error("uploadProfileImage error:", saveErr.message);
+      return res.status(500).json({ success: false, error: "Image upload failed" });
+    }
   });
 };
 
-const removeUploadedFile = (file) => {
-  if (file?.path) fs.unlink(file.path, () => {});
+/** Removes the image uploaded with a request that then failed. */
+const removeUploadedFile = async (file) => {
+  if (file?.filename) await deleteImageByName(file.filename);
 };
 
 // CREATE: addEmployee
@@ -76,20 +86,20 @@ export const addEmployee = async (req, res) => {
     } = req.body;
 
     if (!name || !email || !password) {
-      removeUploadedFile(req.file);
+      await removeUploadedFile(req.file);
       return res.status(400).json({
         success: false,
         error: "Name, email, and password are required",
       });
     }
     if (role && !["admin", "employee"].includes(role)) {
-      removeUploadedFile(req.file);
+      await removeUploadedFile(req.file);
       return res.status(400).json({ success: false, error: "Invalid role" });
     }
 
     // Email has no unique index on the User model, so check it here
     if (await User.exists({ email })) {
-      removeUploadedFile(req.file);
+      await removeUploadedFile(req.file);
       return res.status(400).json({
         success: false,
         error: "email already exists. Please use a different email.",
@@ -123,7 +133,7 @@ export const addEmployee = async (req, res) => {
 
     // Don't leave a login account behind without an employee record
     if (newUser) await User.deleteOne({ _id: newUser._id }).catch(() => {});
-    removeUploadedFile(req.file);
+    await removeUploadedFile(req.file);
 
     // Handle specific MongoDB duplicate key errors
     if (err.code === 11000) {
@@ -197,8 +207,9 @@ export const deleteEmployee = async (req, res) => {
       Attendance.deleteMany({ employee: emp._id }),
       Notification.deleteMany({ user: emp.userId }),
     ]);
-    await User.findByIdAndDelete(emp.userId);
+    const deletedUser = await User.findByIdAndDelete(emp.userId);
     await Employee.findByIdAndDelete(emp._id);
+    await deleteImageByName(deletedUser?.profileImage);
 
     return res.json({
       success: true,
@@ -214,7 +225,7 @@ export const updateEmployee = async (req, res) => {
   try {
     const { id } = req.params;
     if (!isValidId(id)) {
-      removeUploadedFile(req.file);
+      await removeUploadedFile(req.file);
       return res.status(400).json({ success: false, error: "Invalid employee ID" });
     }
     const { name, maritalStatus, designation, department, salary } = req.body;
@@ -222,14 +233,14 @@ export const updateEmployee = async (req, res) => {
     // Find both docs
     const employee = await Employee.findById(id);
     if (!employee) {
-      removeUploadedFile(req.file);
+      await removeUploadedFile(req.file);
       return res
         .status(404)
         .json({ success: false, error: "Employee not found" });
     }
     const user = await User.findById(employee.userId);
     if (!user) {
-      removeUploadedFile(req.file);
+      await removeUploadedFile(req.file);
       return res.status(404).json({ success: false, error: "User not found" });
     }
 
@@ -251,6 +262,11 @@ export const updateEmployee = async (req, res) => {
     // Error only if one of them failed
     if (!updatedUser || !updatedEmployee) {
       return res.status(500).json({ success: false, error: "Update failed" });
+    }
+
+    // The old photo is no longer used once a new one is saved
+    if (req.file && user.profileImage !== updatedUser.profileImage) {
+      await deleteImageByName(user.profileImage);
     }
 
     // Success!

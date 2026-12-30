@@ -13,6 +13,9 @@ console.log("JWT_KEY loaded successfully");
 
 import express from "express";
 import cors from "cors";
+import mongoose from "mongoose";
+import path from "path";
+import { fileURLToPath } from "url";
 import authRoutes from "./routes/auth.js";
 import departmentRoutes from "./routes/department.js";
 import employeeRoutes from "./routes/employee.js";
@@ -23,8 +26,12 @@ import leaveRouter from "./routes/leave.js";
 import attendanceRouter from "./routes/attendance.js";
 import holidayRouter from "./routes/holiday.js";
 import notificationRouter from "./routes/notification.js";
+import { serveImage } from "./controllers/imageController.js";
 
-connectToDatabase();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Connect early; requests also wait for the connection (see below)
+connectToDatabase().catch(() => {});
 
 const app = express();
 
@@ -46,7 +53,31 @@ app.use(
   })
 );
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static("public"));
+app.use(express.static(path.join(__dirname, "public")));
+
+// Wait for the database before handling a request. On a long-running server
+// this resolves at once; on Vercel a new instance connects here first.
+app.use(async (req, res, next) => {
+  try {
+    await connectToDatabase();
+    next();
+  } catch {
+    res.status(503).json({ success: false, error: "Database unavailable, please try again" });
+  }
+});
+
+// Profile photos stored in the database
+app.get("/uploads/:name", serveImage);
+
+// Health check for uptime monitors: also confirms the database answers
+app.get("/api/health", async (req, res) => {
+  try {
+    await mongoose.connection.db.admin().ping();
+    res.json({ success: true, status: "ok" });
+  } catch {
+    res.status(503).json({ success: false, status: "database unavailable" });
+  }
+});
 
 // Routes
 app.use("/api/auth", authRoutes);
@@ -77,10 +108,12 @@ app.use((err, req, res, next) => {
   res.status(500).json({ success: false, error: "Server error" });
 });
 
-// Start server
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// Start server. On Vercel the exported app runs as a function instead.
+if (!process.env.VERCEL) {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+}
 
 export default app;
