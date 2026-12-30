@@ -262,7 +262,7 @@ const Attendance = () => {
             placeholder="Search by name, ID, or status..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-lg px-4 py-2 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+            className="form-field w-full sm:w-64"
           />
 
           <button
@@ -359,7 +359,7 @@ const Attendance = () => {
                     value={formData.employeeId}
                     onChange={handleInputChange}
                     required
-                    className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="form-field w-full"
                   >
                     <option value="">Select Employee</option>
                     {employees.map((emp) => (
@@ -380,7 +380,7 @@ const Attendance = () => {
                     value={formData.date}
                     onChange={handleInputChange}
                     required
-                    className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="form-field w-full"
                   />
                 </div>
 
@@ -393,7 +393,7 @@ const Attendance = () => {
                     value={formData.status}
                     onChange={handleInputChange}
                     required
-                    className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="form-field w-full"
                   >
                     <option value="Present">Present</option>
                     <option value="Absent">Absent</option>
@@ -413,7 +413,7 @@ const Attendance = () => {
                     name="timeIn"
                     value={formData.timeIn}
                     onChange={handleInputChange}
-                    className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="form-field w-full"
                   />
                 </div>
 
@@ -426,7 +426,7 @@ const Attendance = () => {
                     name="timeOut"
                     value={formData.timeOut}
                     onChange={handleInputChange}
-                    className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="form-field w-full"
                   />
                 </div>
 
@@ -439,7 +439,7 @@ const Attendance = () => {
                     value={formData.remarks}
                     onChange={handleInputChange}
                     rows="3"
-                    className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="form-field w-full"
                     placeholder="Optional remarks..."
                   />
                 </div>

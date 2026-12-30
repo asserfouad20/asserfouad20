@@ -142,7 +142,7 @@ const Payroll = () => {
       disabled={row.alreadyPaid}
       value={field === "allowances" ? row.allowanceInput : row.deductionInput}
       onChange={(e) => setField(row.employee, field, e.target.value)}
-      className="w-24 bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-2 py-1 text-sm disabled:opacity-40"
+      className="form-field form-field--sm w-24"
       placeholder="0"
       aria-label={`${field} for ${row.name}`}
     />
@@ -266,7 +266,7 @@ const Payroll = () => {
             id="pm"
             value={month}
             onChange={(e) => setMonth(Number(e.target.value))}
-            className="bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-2"
+            className="form-field"
           >
             {MONTHS.map((m, i) => (
               <option key={m} value={i + 1}>
@@ -289,7 +289,7 @@ const Payroll = () => {
               const y = Number(e.target.value);
               if (y >= 2000 && y <= 2100) setYear(y);
             }}
-            className="w-28 bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-2"
+            className="form-field w-28"
           />
         </div>
         <div>
@@ -301,7 +301,7 @@ const Payroll = () => {
             type="date"
             value={payDate}
             onChange={(e) => setPayDate(e.target.value)}
-            className="bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-2"
+            className="form-field"
           />
         </div>
         <button

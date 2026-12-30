@@ -193,7 +193,7 @@ const AttendanceReport = () => {
               name="employeeId"
               value={filters.employeeId}
               onChange={handleFilterChange}
-              className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+              className="form-field w-full"
             >
               <option value="">All Employees</option>
               {employees.map((emp) => (
@@ -212,7 +212,7 @@ const AttendanceReport = () => {
               name="month"
               value={filters.month}
               onChange={handleFilterChange}
-              className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+              className="form-field w-full"
             >
               {months.map((month) => (
                 <option key={month.value} value={month.value}>
@@ -228,7 +228,7 @@ const AttendanceReport = () => {
               name="year"
               value={filters.year}
               onChange={handleFilterChange}
-              className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+              className="form-field w-full"
             >
               {years.map((year) => (
                 <option key={year} value={year}>

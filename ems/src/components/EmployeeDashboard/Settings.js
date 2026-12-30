@@ -134,7 +134,7 @@ const Settings = () => {
               value={formData.currentPassword}
               onChange={handleChange}
               required
-              className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+              className="form-field mt-1 block w-full"
               placeholder="Enter current password"
             />
           </div>
@@ -154,7 +154,7 @@ const Settings = () => {
               value={formData.newPassword}
               onChange={handleChange}
               required
-              className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+              className="form-field mt-1 block w-full"
               placeholder="Enter new password (min. 6 characters)"
             />
           </div>
@@ -174,7 +174,7 @@ const Settings = () => {
               value={formData.confirmPassword}
               onChange={handleChange}
               required
-              className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+              className="form-field mt-1 block w-full"
               placeholder="Confirm new password"
             />
           </div>

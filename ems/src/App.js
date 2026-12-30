@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import './styles/toast.css';
+import './styles/forms.css';
 
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";

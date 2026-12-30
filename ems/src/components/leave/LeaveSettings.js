@@ -7,7 +7,7 @@ import { authHeader, formatDay } from "../../utils/tableStyles";
 import { showToast } from "../../utils/toast";
 
 const inputClass =
-  "w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500";
+  "form-field w-full";
 
 const LeaveSettings = () => {
   const [year, setYear] = useState(new Date().getFullYear());
@@ -123,7 +123,7 @@ const LeaveSettings = () => {
                   const y = Number(e.target.value);
                   if (y >= 2000 && y <= 2100) setYear(y);
                 }}
-                className="w-24 bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-1.5"
+                className="form-field w-24"
               />
             </div>
           </div>
@@ -219,7 +219,7 @@ const LeaveSettings = () => {
                         list.map((x, j) => (j === i ? { ...x, daysPerYear: e.target.value } : x))
                       )
                     }
-                    className="w-24 bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-1.5 text-right"
+                    className="form-field w-24 text-right"
                   />
                   <span className="text-xs text-gray-500 w-8">days</span>
                 </div>

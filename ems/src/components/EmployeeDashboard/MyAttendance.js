@@ -172,7 +172,7 @@ const MyAttendance = () => {
           <select
             value={month}
             onChange={(e) => setMonth(Number(e.target.value))}
-            className="bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-2"
+            className="form-field"
           >
             {MONTHS.map((m, i) => (
               <option key={m} value={i + 1}>
@@ -189,7 +189,7 @@ const MyAttendance = () => {
               const y = Number(e.target.value);
               if (y >= 2000 && y <= 2100) setYear(y);
             }}
-            className="w-24 bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-2"
+            className="form-field w-24"
           />
           <button
             onClick={() => shiftMonth(1)}

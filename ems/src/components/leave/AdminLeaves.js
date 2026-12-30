@@ -314,7 +314,7 @@ const AdminLeaves = () => {
           placeholder="Search by employee, leave type, or status"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="mt-1 block w-full md:w-96 bg-[#242b35] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+          className="form-field form-field--raised mt-1 block w-full md:w-96"
         />
         <button
           onClick={exportCsv}
@@ -342,7 +342,7 @@ const AdminLeaves = () => {
               maxLength={500}
               value={rejectNote}
               onChange={(e) => setRejectNote(e.target.value)}
-              className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="form-field w-full"
               placeholder="e.g. Team is short-staffed that week"
             />
             <div className="flex justify-end gap-3 mt-4">

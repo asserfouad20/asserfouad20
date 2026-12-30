@@ -1,0 +1,83 @@
+/* Form fields
+
+   Every text field, select and textarea uses the .form-field class for its
+   look, plus layout classes (w-full, mt-1, ...) where needed. The focus ring
+   further down is global, so fields rendered by libraries, like the table
+   pagination select, get the same ring. */
+
+:root {
+  --field-bg: #1a1f26;
+  --field-bg-raised: #242b35;
+  --field-border: #4b5563;
+  --field-text: #e5e7eb;
+  --field-placeholder: #6b7280;
+  --field-focus: #3b82f6;
+  --field-ring: 0 0 0 3px rgba(59, 130, 246, 0.35);
+}
+
+.form-field {
+  background-color: var(--field-bg);
+  border: 1px solid var(--field-border);
+  border-radius: 0.75rem;
+  color: var(--field-text);
+  padding: 0.5rem 0.75rem;
+}
+
+.form-field::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+
+.form-field:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Lighter background, for fields that sit directly on a dark card */
+.form-field--raised {
+  background-color: var(--field-bg-raised);
+}
+
+/* Compact size, for controls inside tables and section headers */
+.form-field--sm {
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* Rounded shape used on the login and password pages */
+.form-field--pill {
+  border-radius: 1.5rem;
+}
+
+/* Focus ring, shared by every field in the app */
+input,
+select,
+textarea {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="hidden"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--field-focus);
+  box-shadow: var(--field-ring);
+}
+
+/* Checkboxes: blue tick, ring only when focused with the keyboard */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--field-focus);
+}
+
+input[type="checkbox"]:focus,
+input[type="radio"]:focus {
+  outline: none;
+}
+
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  box-shadow: var(--field-ring);
+}

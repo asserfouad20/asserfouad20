@@ -144,7 +144,7 @@ const Login = () => {
                 placeholder="Enter Email or Employee ID"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-3xl px-3 py-2 text-sm sm:text-base ring-0 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out outline-none"
+                className="form-field form-field--pill w-full text-sm sm:text-base"
               />
             </div>
 
@@ -165,7 +165,7 @@ const Login = () => {
                 pattern=".{4,}"
                 title="Password must be at least 4 characters"
                 required
-                className="w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-3xl px-3 py-2 text-sm sm:text-base ring-0 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out outline-none"
+                className="form-field form-field--pill w-full text-sm sm:text-base"
               />
             </div>
 
@@ -176,7 +176,7 @@ const Login = () => {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={handleRememberMeChange}
-                  className="form-checkbox h-4 w-4 text-blue-600 bg-[#1a1f26] border-gray-600 rounded focus:ring-blue-500 focus:ring-offset-0 cursor-pointer"
+                  className="h-4 w-4 cursor-pointer"
                 />
                 <span className="ml-2 text-sm sm:text-base">Remember me</span>
               </label>

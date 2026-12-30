@@ -348,7 +348,7 @@ const Leaves = () => {
               aria-label="Balance year"
               value={balanceYear}
               onChange={(e) => setBalanceYear(Number(e.target.value))}
-              className="bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-lg px-2 py-0.5 text-sm"
+              className="form-field form-field--sm"
             >
               {[currentYear - 1, currentYear, currentYear + 1].map((y) => (
                 <option key={y} value={y}>
@@ -387,7 +387,7 @@ const Leaves = () => {
           placeholder="Search By Status"
           value={searchStatus}
           onChange={(e) => setSearchStatus(e.target.value)}
-          className="mt-1 block w-64 bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+          className="form-field mt-1 block w-64"
         />
         <button
           onClick={() => setShowModal(true)}
@@ -440,7 +440,7 @@ const Leaves = () => {
                   value={formData.leaveType}
                   onChange={handleChange}
                   required
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                 >
                   <option value="">Select Leave Type</option>
                   <option value="Sick Leave">Sick Leave</option>
@@ -472,7 +472,7 @@ const Leaves = () => {
                   value={formData.startDate}
                   onChange={handleChange}
                   required
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                 />
               </div>
 
@@ -491,7 +491,7 @@ const Leaves = () => {
                   value={formData.endDate}
                   onChange={handleChange}
                   required
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                 />
               </div>
 
@@ -510,7 +510,7 @@ const Leaves = () => {
                   onChange={handleChange}
                   required
                   rows="3"
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                   placeholder="Enter reason for leave"
                 />
               </div>

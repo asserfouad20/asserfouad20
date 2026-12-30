@@ -300,7 +300,7 @@ const AdminSettings = () => {
                   value={passwordData.currentPassword}
                   onChange={handlePasswordChange}
                   required
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                   placeholder="Enter current password"
                 />
               </div>
@@ -319,7 +319,7 @@ const AdminSettings = () => {
                   value={passwordData.newPassword}
                   onChange={handlePasswordChange}
                   required
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                   placeholder="Enter new password (min. 6 characters)"
                 />
               </div>
@@ -338,7 +338,7 @@ const AdminSettings = () => {
                   value={passwordData.confirmPassword}
                   onChange={handlePasswordChange}
                   required
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                   placeholder="Confirm new password"
                 />
               </div>
@@ -454,7 +454,7 @@ const AdminSettings = () => {
                   value={companyData.companyName}
                   onChange={handleCompanyChange}
                   required
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                   placeholder="Enter company name"
                 />
               </div>
@@ -473,7 +473,7 @@ const AdminSettings = () => {
                   onChange={handleCompanyChange}
                   required
                   rows="3"
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                   placeholder="Enter company address"
                 />
               </div>
@@ -492,7 +492,7 @@ const AdminSettings = () => {
                   value={companyData.phone}
                   onChange={handleCompanyChange}
                   required
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                   placeholder="Enter phone number"
                 />
               </div>
@@ -511,7 +511,7 @@ const AdminSettings = () => {
                   value={companyData.email}
                   onChange={handleCompanyChange}
                   required
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                   placeholder="Enter email address"
                 />
               </div>
@@ -529,7 +529,7 @@ const AdminSettings = () => {
                   name="website"
                   value={companyData.website}
                   onChange={handleCompanyChange}
-                  className="mt-1 block w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out"
+                  className="form-field mt-1 block w-full"
                   placeholder="https://example.com"
                 />
               </div>
@@ -639,7 +639,7 @@ const AdminSettings = () => {
                         onChange={(e) =>
                           handleLeaveTypeChange(index, "enabled", e.target.checked)
                         }
-                        className="w-5 h-5 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                        className="w-5 h-5 cursor-pointer"
                       />
                     </div>
 
@@ -654,7 +654,7 @@ const AdminSettings = () => {
                           handleLeaveTypeChange(index, "type", e.target.value)
                         }
                         disabled={!leave.enabled}
-                        className="mt-1 block w-full bg-[#242b35] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out disabled:bg-gray-800 disabled:text-gray-600"
+                        className="form-field form-field--raised mt-1 block w-full"
                       />
                     </div>
 
@@ -674,7 +674,7 @@ const AdminSettings = () => {
                         }
                         disabled={!leave.enabled}
                         min="1"
-                        className="mt-1 block w-full bg-[#242b35] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out disabled:bg-gray-800 disabled:text-gray-600"
+                        className="form-field form-field--raised mt-1 block w-full"
                       />
                     </div>
                   </div>

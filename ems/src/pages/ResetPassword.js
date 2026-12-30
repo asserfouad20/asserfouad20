@@ -5,7 +5,7 @@ import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { showToast } from "../utils/toast";
 
 const inputClass =
-  "w-full bg-[#1a1f26] border border-gray-600 text-gray-200 placeholder-gray-500 rounded-3xl px-3 py-2 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-300 ease-in-out outline-none";
+  "form-field form-field--pill w-full text-sm sm:text-base";
 
 const ResetPassword = () => {
   const [params] = useSearchParams();
