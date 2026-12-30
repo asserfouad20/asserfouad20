@@ -10,9 +10,9 @@
     "dev": "nodemon index.js"
   },
   "keywords": [],
-  "author": "",
+  "author": "Asser Fouad",
   "license": "ISC",
-  "description": "",
+  "description": "Employee Management System API",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",

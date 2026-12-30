@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { showToast } from "../utils/toast";
+import Credit from "../components/common/Credit";
 
 const inputClass =
   "form-field form-field--pill w-full text-sm sm:text-base";
@@ -97,6 +98,7 @@ const ResetPassword = () => {
             </Link>
           </div>
         </div>
+        <Credit />
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
 {
   "name": "ems",
   "version": "0.1.0",
+  "description": "Employee Management System frontend",
+  "author": "Asser Fouad",
   "private": true,
   "proxy": "http://localhost:5000",
   "dependencies": {

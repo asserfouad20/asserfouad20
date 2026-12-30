@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { Link } from "react-router-dom";
+import Credit from "../components/common/Credit";
 
 const inputClass =
   "form-field form-field--pill w-full text-sm sm:text-base";
@@ -89,6 +90,7 @@ const ForgotPassword = () => {
             </Link>
           </div>
         </div>
+        <Credit />
       </div>
     </div>
   );
